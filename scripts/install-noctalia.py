@@ -84,6 +84,7 @@ def files_for_user(config, state, binary, data):
                    ('niri-show-desktop', 'niri-open-obsidian', 'niri-open-discord')})
     result[ASSETS / 'kde/org.kde.dolphin.desktop'] = data / 'applications/org.kde.dolphin.desktop'
     result[ASSETS / 'kde/Noctalia.colors'] = data / 'color-schemes/Noctalia.colors'
+    result[ASSETS / 'kde/plasma-dolphin.conf'] = config / 'systemd/user/plasma-dolphin.service.d/noctalia.conf'
     plugins = ASSETS / 'plugins'
     result.update({p: data / 'noctalia/plugins' / p.relative_to(plugins)
                    for p in sorted(plugins.rglob('*')) if p.is_file()})

@@ -39,6 +39,13 @@ class NoctaliaInstallerTests(unittest.TestCase):
                       (n.ASSETS / 'niri/keybinds.kdl').read_text())
         self.assertIn('Exec=dolphin -platformtheme kde %u',
                       (n.ASSETS / 'kde/org.kde.dolphin.desktop').read_text())
+        config = Path('/test/config')
+        files = n.files_for_user(config, Path('/test/state'), Path('/test/bin'), Path('/test/data'))
+        drop_in = n.ASSETS / 'kde/plasma-dolphin.conf'
+        self.assertEqual(files[drop_in], config / 'systemd/user/plasma-dolphin.service.d/noctalia.conf')
+        service = n.configparser.ConfigParser()
+        service.read(drop_in)
+        self.assertEqual(service['Service']['Environment'], 'QT_QPA_PLATFORMTHEME=kde')
         self.assertIn('plasma-integration', n.PACKAGES)
 
     def test_dolphin_palette_preserves_settings_and_restores(self):
@@ -214,6 +221,7 @@ class NoctaliaInstallerTests(unittest.TestCase):
             self.assertEqual(mime.read_text(), 'original mime associations')
             self.assertFalse((config / 'alacritty/alacritty.toml').exists())
             self.assertFalse((config / 'niri/config.kdl').exists())
+            self.assertFalse((config / 'systemd/user/plasma-dolphin.service.d/noctalia.conf').exists())
             self.assertFalse((binary / 'niri-show-desktop').exists())
 
     def test_system_failure_restores_files_before_package_service_exists(self):
